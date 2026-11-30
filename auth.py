@@ -13,7 +13,7 @@ DUMMY_HASH = generate_password_hash("timing-equaliser", method=HASH_METHOD)   # 
 WINDOW_MIN, MAX_EMAIL_FAILS, MAX_IP_FAILS = 15, 5, 25
 COMMON = {"password", "password1", "password123", "12345678", "123456789", "qwerty123", "iloveyou1", "admin123", "welcome1", "letmein123"}
 
-
+ 
 def hash_pw(p): return generate_password_hash(p, method=HASH_METHOD)
 
 
