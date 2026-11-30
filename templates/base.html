@@ -1,0 +1,23 @@
+{% set pg = page|default('') %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}CYBERSHIELD AI{% endblock %}</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"></head><body>
+<nav><div class="wrap"><a class="logo" href="{{ '/dashboard' if current_user else '/' }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#19e3ff" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>CYBERSHIELD <b>AI</b></span></a>
+<div class="links">
+{% if current_user %}
+<a href="/dashboard" class="{{ 'on' if pg=='dashboard' }}">Dashboard</a>
+<details class="dd"><summary class="{{ 'on' if pg.startswith('scan') }}">Scanners ▾</summary><div class="menu">
+<a href="/scanner/url">🔗 URL Scanner</a><a href="/scanner/message">💬 Message Scanner</a><a href="/scanner/qr">📷 QR Scanner</a><a href="/scanner/app">📱 APK Scanner</a><a href="/scanner/media">🎞️ Media Checker</a></div></details>
+<a href="/history" class="{{ 'on' if pg=='history' }}">Scan History</a><a href="/awareness" class="{{ 'on' if pg=='awareness' }}">Awareness Centre</a>
+<a href="/profile" class="{{ 'on' if pg=='profile' }}">My Profile</a>
+<span class="who" title="{{ current_user.email }}">👤 {{ current_user.full_name }}</span>
+<form method="post" action="/logout" class="lo"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm" type="submit">Logout</button></form>
+{% else %}
+<a href="/awareness" class="{{ 'on' if pg=='awareness' }}">Awareness</a><a href="/login" class="{{ 'on' if pg=='login' }}">Login</a><a class="btn sm" href="/register">Register</a>
+{% endif %}
+</div></div></nav>
+{% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}<div class="wrap" style="padding-top:16px">{% for c,m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+{% block body %}{% endblock %}
+<footer><div class="wrap">CYBERSHIELD AI · Educational prototype. Predictions are model estimates, not verified threat intelligence. Scans run locally; nothing is sent to external services.</div></footer>
+<script>document.addEventListener('click',e=>{document.querySelectorAll('details.dd[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})})</script>
+{% block scripts %}{% endblock %}</body></html>

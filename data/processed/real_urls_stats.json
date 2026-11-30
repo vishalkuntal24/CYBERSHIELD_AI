@@ -1,0 +1,46 @@
+{
+  "source_file": "phishing_and_benign_websites.tsv",
+  "stage_counts": {
+    "raw_rows": 38800,
+    "bad_labels_removed": 0,
+    "invalid_urls_removed": 51,
+    "conflicting_label_urls_removed": 0,
+    "duplicate_urls_removed": 4281,
+    "removed_by_per_domain_cap": 17456,
+    "majority_class_downsampled_by": 946
+  },
+  "per_domain_cap": 3,
+  "created_utc": "2026-11-29T03:39:37+00:00",
+  "seed": 42,
+  "final": {
+    "total": 16066,
+    "phishing": 8033,
+    "legitimate": 8033,
+    "by_source": {
+      "websites_tsv": 16066
+    },
+    "unique_registered_domains": 12272
+  },
+  "class_differences_after_cleaning": {
+    "https_share": {
+      "benign": 0.0,
+      "phishing": 0.334
+    },
+    "query_share": {
+      "benign": 0.114,
+      "phishing": 0.228
+    },
+    "avg_length": {
+      "benign": 55.8,
+      "phishing": 75.4
+    }
+  },
+  "raw_sha256": "f5c234df33468163bdb4c176ab0f16596d70248222ca186dc1f83f8c8b2123ae",
+  "provenance": "Mowar & Jain (2021), 'Phishing and Benign Websites Dataset', Zenodo record 5807622; paper doi:10.1109/CyberSA52016.2021.9478237. File supplied by the project owner.",
+  "notes": [
+    "Every URL in the raw file is prefixed with 'www.' (even en.wikipedia.org); the model view strips it.",
+    "Raw benign URLs are ~100% http while ~43% of phishing URLs are https: scheme is neutralised in the model view so it cannot act as a shortcut.",
+    "Benign and phishing URLs come from different periods/crawls (benign looks ~2009-2010); a temporal confound cannot be removed.",
+    "Registered domain approximated without the Public Suffix List."
+  ]
+}

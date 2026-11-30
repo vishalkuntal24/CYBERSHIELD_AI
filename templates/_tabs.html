@@ -1,0 +1,1 @@
+<div class="tabs">{% for k,h,t in [('url','/scanner/url','🔗 URL'),('message','/scanner/message','💬 Message'),('qr','/scanner/qr','📷 QR'),('app','/scanner/app','📱 App'),('media','/scanner/media','🎞️ Media')] %}<a href="{{h}}" class="{{ 'on' if mode==k }}">{{t}}</a>{% endfor %}</div>

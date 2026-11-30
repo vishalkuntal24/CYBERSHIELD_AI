@@ -1,0 +1,12 @@
+{
+  "websites": {
+    "file": "phishing_and_benign_websites.tsv",
+    "source": "manual import: phishing_and_benign_websites.tsv",
+    "retrieved_utc": "2026-11-29T03:39:36+00:00",
+    "sha256": "f5c234df33468163bdb4c176ab0f16596d70248222ca186dc1f83f8c8b2123ae",
+    "bytes": 3247549,
+    "rows": 38800,
+    "validation": "benign=19400 phishing=19400",
+    "license": "Listed as open access on Zenodo (record 5807622); confirm the exact licence on that page. Cite Mowar & Jain, CyberSA 2021, doi:10.1109/CyberSA52016.2021.9478237"
+  }
+}

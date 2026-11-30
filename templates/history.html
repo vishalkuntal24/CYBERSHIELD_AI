@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block body %}<div class="wrap page"><div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px"><div><h2>My Scan <span>History</span></h2><p class="sub">Only your own scans are shown. Click a row to reopen its report.</p></div>
+<button class="btn ghost" id="clr">Clear my history</button></div>
+<div class="grid g4" style="margin-bottom:16px"><input id="q" placeholder="🔍 Search inputs…" maxlength="100"><select id="f"><option value="">All types</option><option value="url">URLs</option><option value="message">Messages</option><option value="qr">QR codes</option><option value="app">Apps</option><option value="media">Media</option></select>
+<select id="v"><option value="">All verdicts</option><option value="SAFE">Safe</option><option value="SUSPICIOUS">Suspicious</option><option value="MALICIOUS">Malicious</option></select></div>
+<div class="card" style="overflow-x:auto"><table><thead><tr><th>#</th><th>Type</th><th>Input</th><th>Verdict</th><th>Score</th><th>Time</th></tr></thead><tbody id="tb"></tbody></table><div id="none" class="empty" style="display:none">No scans match.</div></div></div>
+<div class="modal" id="m"><div class="card"><button class="btn ghost" id="x" style="float:right;padding:6px 14px">Close</button><div id="mb"></div></div></div>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='js/app.js') }}"></script><script>
+let timer;async function load(){const p=new URLSearchParams();[['type','#f'],['label','#v'],['q','#q']].forEach(([k,s])=>{const v=$(s).value.trim();if(v)p.set(k,v)});
+const h=await api('/api/history?'+p);const tb=$('#tb');tb.replaceChildren();$('#none').style.display=h.length?'none':'block';
+h.forEach(s=>{const tr=el('tr','click');tr.appendChild(el('td',null,s.id));const t=el('td',null,s.type.toUpperCase());if(s.demo){const d=el('span','badge SUSPICIOUS','DEMO');d.style.marginLeft='6px';t.appendChild(d)}tr.appendChild(t);
+tr.appendChild(el('td','trunc',s.input));const b=el('td');b.appendChild(badge(s.label));tr.appendChild(b);tr.appendChild(el('td',null,s.risk_score));tr.appendChild(el('td',null,fmt(s.created_at)));tr.onclick=()=>open(s.id);tb.appendChild(tr)})}
+async function open(id){const s=await api('/api/history/'+id);renderResult($('#mb'),s.details);$('#m').classList.add('open')}
+$('#x').onclick=()=>$('#m').classList.remove('open');$('#f').onchange=load;$('#v').onchange=load;$('#q').oninput=()=>{clearTimeout(timer);timer=setTimeout(load,250)};
+$('#clr').onclick=async()=>{if(confirm('Delete ALL of your saved scans? This cannot be undone.')){await api('/api/history',{method:'DELETE'});load()}};
+load().then(()=>{const id=parseInt(location.hash.slice(1));if(id)open(id).catch(()=>{})});</script>{% endblock %}

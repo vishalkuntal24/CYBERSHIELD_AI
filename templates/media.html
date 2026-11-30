@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block body %}<div class="wrap page">{% include '_tabs.html' %}
+<div class="grid g2"><div class="card"><h2>Media <span>Copy Checker</span></h2><p class="sub">Compares a file with the originals you registered, even if it was resized, compressed or mirrored. It cannot judge the copyright status of media you have not registered.</p>
+<label class="l">Suspicious image or video</label><input id="chk" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,video/*"><br><br><button class="btn" id="go">Check for copy</button><div id="err" class="err"></div></div>
+<div class="card"><h3>Register your original</h3><p>Only a fingerprint is stored, not the file.</p><label class="l">File</label><input id="rf" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,video/*">
+<label class="l">Name (optional)</label><input id="rn" maxlength="100" placeholder="e.g. Wedding photo 1"><br><button class="btn ghost" id="reg">Register original</button><div id="rerr" class="err"></div></div></div>
+<div id="out" style="margin-top:20px"></div>
+<div class="card" style="margin-top:20px;overflow-x:auto"><h3>Your registered originals</h3><table><thead><tr><th>#</th><th>Type</th><th>Name</th><th>Added</th><th></th></tr></thead><tbody id="rt"></tbody></table><div id="rnone" class="empty">Nothing registered yet.</div></div></div>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='js/app.js') }}"></script><script>
+const up=(url,file,extra)=>{if(!file)throw new Error('Choose a file first.');const fd=new FormData();fd.append('file',file);if(extra)fd.append('name',extra);return api(url,{method:'POST',body:fd})};
+async function loadReg(){const l=await api('/api/media/registry');const tb=$('#rt');tb.replaceChildren();$('#rnone').style.display=l.length?'none':'block';
+l.forEach(x=>{const tr=el('tr');[x.id,x.kind,x.name,fmt(x.created_at)].forEach(v=>tr.appendChild(el('td',null,v)));const td=el('td');const b=el('button','btn ghost sm','Delete');
+b.onclick=async()=>{await api('/api/media/registry/'+x.id,{method:'DELETE'});loadReg()};td.appendChild(b);tr.appendChild(td);tb.appendChild(tr)})}
+$('#go').onclick=()=>guarded($('#go'),$('#err'),async()=>renderResult($('#out'),await up('/api/scan-media',$('#chk').files[0])));
+$('#reg').onclick=()=>guarded($('#reg'),$('#rerr'),async()=>{await up('/api/media/register',$('#rf').files[0],$('#rn').value);$('#rf').value='';$('#rn').value='';loadReg()});
+loadReg();</script>{% endblock %}

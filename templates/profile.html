@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block body %}<div class="wrap page"><h2>My <span>Profile</span></h2><p class="sub">Your account and personal security activity.</p>
+<div class="grid g2"><div class="card"><h3>Account</h3>
+<div class="ind"><i>👤</i><div><b>Full name</b><small>{{ current_user.full_name }}</small></div></div>
+<div class="ind"><i>✉️</i><div><b>Email</b><small>{{ current_user.email }}</small></div></div>
+<div class="ind"><i>📅</i><div><b>Member since</b><small id="since" data-ts="{{ current_user.created_at }}">{{ current_user.created_at }}</small></div></div>
+{% if current_user.is_demo %}<div class="disc">🧪 Demo account for local evaluation only. It contains seeded sample scans (tagged DEMO in history).</div>{% endif %}</div>
+<div class="card"><h3>Security activity</h3><div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:10px">
+<div class="stat card"><div class="n">{{ summary.total }}</div><div class="l">Total scans</div></div>
+<div class="stat card" style="--c:var(--warn)"><div class="n">{{ summary.threats_flagged }}</div><div class="l">Threats flagged</div></div></div>
+<p class="facts">URLs {{ summary.by_type.url }} · Messages {{ summary.by_type.message }} · QR {{ summary.by_type.qr }} · APK {{ summary.by_type.app }} · Media {{ summary.by_type.media }}</p>
+<p class="facts">{{ summary.malicious }} scan(s) rated malicious. Last scan: <span id="last" data-ts="{{ summary.last_scan or '' }}">{{ summary.last_scan or 'none yet' }}</span></p></div>
+<div class="card"><h3>Update name</h3>{% if errors.name %}<div class="flash error">{% for e in errors.name %}{{ e }}<br>{% endfor %}</div>{% endif %}
+<form method="post" action="/profile"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="name">
+<label class="l" for="fn">Full name</label><input id="fn" name="full_name" required minlength="2" maxlength="80" value="{{ current_user.full_name }}"><br><br><button class="btn" type="submit">Save name</button></form></div>
+<div class="card"><h3>Change password</h3>{% if errors.password %}<div class="flash error"><ul>{% for e in errors.password %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" action="/profile"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="password">
+<label class="l" for="cp">Current password</label><input id="cp" name="current_password" type="password" required autocomplete="current-password">
+<label class="l" for="np">New password</label><input id="np" name="new_password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+<label class="l" for="nc">Confirm new password</label><input id="nc" name="confirm_password" type="password" required maxlength="128" autocomplete="new-password"><br><br><button class="btn" type="submit">Change password</button></form></div></div></div>{% endblock %}
+{% block scripts %}<script>document.querySelectorAll('[data-ts]').forEach(e=>{if(e.dataset.ts)e.textContent=new Date(e.dataset.ts).toLocaleString()})</script>{% endblock %}

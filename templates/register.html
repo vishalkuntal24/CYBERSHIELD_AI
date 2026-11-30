@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}<div class="wrap page"><div class="card auth fade"><div class="ic">🛡️</div><h2>Create your <span>account</span></h2><p class="sub">Your scans and dashboard stay private to you.</p>
+{% if errors %}<div class="flash error"><b>Please fix the following:</b><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" action="/register"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="l" for="full_name">Full name</label><input id="full_name" name="full_name" required minlength="2" maxlength="80" value="{{ form.full_name }}" autocomplete="name">
+<label class="l" for="email">Email</label><input id="email" name="email" type="email" required maxlength="254" value="{{ form.email }}" autocomplete="email">
+<label class="l" for="password">Password</label><input id="password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+<p class="note">At least 8 characters with an uppercase letter, a lowercase letter and a digit.</p>
+<label class="l" for="confirm_password">Confirm password</label><input id="confirm_password" name="confirm_password" type="password" required maxlength="128" autocomplete="new-password">
+<br><br><button class="btn" style="width:100%" type="submit">Create account</button></form>
+<p class="note" style="text-align:center">Already registered? <a href="/login" style="color:var(--cyan)">Sign in</a></p></div></div>{% endblock %}

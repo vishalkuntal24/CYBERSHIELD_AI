@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block body %}<div class="wrap page"><h2>Welcome, <span>{{ current_user.full_name }}</span> 👋</h2><p class="sub">Your personal security overview. Every figure below is calculated from your own scans only.</p><div id="demo"></div>
+<div class="grid g4" id="stats"></div><br><div class="grid g2"><div class="card"><h3>Verdict split</h3><canvas id="c1"></canvas></div><div class="card"><h3>Risk distribution</h3><canvas id="c2"></canvas></div>
+<div class="card"><h3>Scan activity (daily)</h3><canvas id="c3"></canvas></div><div class="card"><h3>Recent threat detections</h3><div id="rec"></div></div></div></div><div class="wrap" style="padding-bottom:60px"><h2 style="margin-top:10px">Model <span>Performance</span></h2><p class="sub">Metrics measured on a held-out test split when each model was trained. They do not guarantee real-world performance.</p><div class="grid g2" id="mp"></div></div>{% endblock %}{% block scripts %}<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script><script src="{{ url_for('static',filename='js/app.js') }}"></script><script>
+Chart.defaults.color='#8da0c8';Chart.defaults.borderColor='#ffffff14';
+function stat(l,n,c){const d=el('div','card stat');d.style.setProperty('--c',c);d.appendChild(el('div','n',n));d.appendChild(el('div','l',l));$('#stats').appendChild(d)}
+api('/api/dashboard').then(s=>{if(s.demo_count)$('#demo').appendChild(el('div','disc','🧪 This account includes '+s.demo_count+' seeded DEMO scans (clearly tagged in History). New scans you run are added on top.'));const u=s.by_type.url;stat('Total scans',s.total_scans,'#2f7bff');stat('URLs scanned',u.total,'#2f7bff');stat('Safe URLs',u.SAFE,COL.SAFE);stat('Suspicious URLs',u.SUSPICIOUS,COL.SUSPICIOUS);stat('Malicious URLs',u.MALICIOUS,COL.MALICIOUS);stat('Message scans',s.by_type.message.total,'#19e3ff');stat('QR scans',s.by_type.qr.total,'#a77bff');stat('App scans',s.by_type.app.total,'#ff7bd5');stat('Media checks',s.by_type.media.total,'#7bffd0');
+new Chart($('#c1'),{type:'doughnut',data:{labels:['Safe','Suspicious','Malicious'],datasets:[{data:[s.label_counts.SAFE,s.label_counts.SUSPICIOUS,s.label_counts.MALICIOUS],backgroundColor:[COL.SAFE,COL.SUSPICIOUS,COL.MALICIOUS],borderWidth:0}]}});
+new Chart($('#c2'),{type:'bar',data:{labels:s.risk_distribution.labels,datasets:[{label:'Scans',data:s.risk_distribution.counts,backgroundColor:'#2f7bff',borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+new Chart($('#c3'),{type:'line',data:{labels:s.daily_activity.map(x=>x.d),datasets:[{label:'Scans',data:s.daily_activity.map(x=>x.n),borderColor:'#19e3ff',backgroundColor:'#19e3ff22',fill:true,tension:.35}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+const r=$('#rec');if(!s.recent_threats.length)r.appendChild(el('div','empty','No threats in your scans yet. Run a scan!'));
+s.recent_threats.forEach(t=>{const row=el('div','ind');row.appendChild(badge(t.label));const d=el('div');d.appendChild(el('b','trunc',t.input));d.appendChild(el('small',null,t.type.toUpperCase()+' · '+t.risk_score+'/100 · '+fmt(t.created_at)));row.appendChild(d);row.style.cursor='pointer';row.onclick=()=>location.href='/history#'+t.id;r.appendChild(row)});
+}).catch(e=>$('#stats').appendChild(el('div','err',e.message)));
+function cmx(m){const t=el('table');t.style.maxWidth='340px';const h=el('tr');['','Predicted legit/ham','Predicted phish/spam'].forEach(x=>h.appendChild(el('th',null,x)));t.appendChild(h);
+ [['Actual legit/ham',m[0]],['Actual phish/spam',m[1]]].forEach(([n,r])=>{const tr=el('tr');tr.appendChild(el('td',null,n));r.forEach(v=>tr.appendChild(el('td',null,v)));t.appendChild(tr)});return t}
+function modelCard(title,i,ham,spam){const c=el('div','card');c.appendChild(el('h3',null,title));
+ if(i.status==='not_trained'){c.appendChild(el('div','disc','Not trained yet. '+(i.hint||'')));return c}
+ const real=i.status==='trained_real';c.appendChild(el('span','badge '+(real?'SAFE':'SUSPICIOUS'),real?'REAL DATA':'SYNTHETIC BASELINE (not real data)'));
+ const ds=i.dataset||{},tm=i.test_metrics?i.test_metrics['at_0.5']:i,total=ds.total||((i.train_size||0)+(i.test_size||0));
+ const line=x=>{const p=el('p','facts',x);c.appendChild(p)};
+ if(i.algorithm)line('Algorithm: '+i.algorithm+(i.representation?' · input view: '+i.representation:''));
+ if(i.trained_utc)line('Trained: '+fmt(i.trained_utc)+' · data: '+(i.data_source||''));
+ line('Dataset size: '+total+(ds[ham]!=null?' · '+ham+': '+ds[ham]+' · '+spam+': '+ds[spam]:'')+(ds.train?' · train '+ds.train+' / test '+ds.test:''));
+ const pc=v=>v==null?'n/a':(v*100).toFixed(1)+'%';
+ const g=el('div','grid g4');g.style.margin='12px 0';[['Accuracy',tm.accuracy],['Precision',tm.precision],['Recall',tm.recall],['F1-score',tm.f1]].forEach(([k,v])=>{const d=el('div','card stat');d.appendChild(el('div','n',pc(v)));d.appendChild(el('div','l',k));d.style.padding='12px';g.appendChild(d)});c.appendChild(g);
+ const tt=i.test_metrics||{};if(tt.roc_auc!=null||(tt['at_0.5']&&tt['at_0.5'].roc_auc!=null))line('ROC-AUC: '+(tt.roc_auc!=null?tt.roc_auc:tt['at_0.5'].roc_auc)+(tt.pr_auc!=null?' · PR-AUC: '+tt.pr_auc:(tt['at_0.5']&&tt['at_0.5'].pr_auc!=null?' · PR-AUC: '+tt['at_0.5'].pr_auc:'')));
+ if(tm.false_negative_rate!=null)line('Missed phishing/spam (false negatives): '+pc(tm.false_negative_rate)+' · false alarms on legitimate items: '+pc(tm.false_positive_rate)+'. Lowering the decision threshold catches more threats but raises false alarms.');
+ if(tm.confusion_matrix)c.appendChild(cmx(tm.confusion_matrix));
+ const w=el('div','disc',real?'Test-set metrics do not guarantee real-world performance.':(i.warning||'Metrics of a synthetic baseline say nothing about real-world accuracy.'));c.appendChild(w);
+ if(real&&i.limitations&&i.limitations.length){const u=el('ul');i.limitations.slice(0,4).forEach(x=>u.appendChild(el('li',null,x)));c.appendChild(u)}
+ return c}
+api('/api/model-info').then(m=>{const box=$('#mp');box.appendChild(modelCard('URL model (Random Forest)',m.url,'legitimate','phishing'));box.appendChild(modelCard('Message model (text classifier)',m.message,'ham','spam'))}).catch(e=>$('#mp').appendChild(el('div','err',e.message)));
+</script>{% endblock %}

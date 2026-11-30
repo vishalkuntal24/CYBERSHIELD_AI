@@ -1,0 +1,361 @@
+{
+  "data_source": "REAL (Mowar & Jain 2021 Phishing and Benign Websites (Zenodo 5807622))",
+  "trained_utc": "2026-11-29T04:47:33+00:00",
+  "algorithm": "RandomForestClassifier(n_estimators=300, min_samples_leaf=2, class_weight=balanced_subsample)",
+  "seed": 42,
+  "representation": "full",
+  "sklearn_version": "1.9.1",
+  "features": [
+    "url_length",
+    "host_length",
+    "path_length",
+    "num_dots",
+    "num_hyphens_host",
+    "num_digits",
+    "digit_ratio",
+    "num_subdomains",
+    "has_at",
+    "is_ip_host",
+    "is_https",
+    "susp_word_count",
+    "susp_tld",
+    "is_shortener",
+    "has_punycode",
+    "has_port",
+    "num_params",
+    "host_entropy",
+    "brand_mismatch",
+    "double_slash_path",
+    "num_special",
+    "free_hosting",
+    "typosquat",
+    "path_token_entropy",
+    "longest_segment"
+  ],
+  "dataset_file": "real_urls.csv",
+  "dataset_sha256": "1e85415c18590b72b92623e6198d7f6ced952740e98ab36f06b205c66d39053d",
+  "preparation": {
+    "source_file": "phishing_and_benign_websites.tsv",
+    "stage_counts": {
+      "raw_rows": 38800,
+      "bad_labels_removed": 0,
+      "invalid_urls_removed": 51,
+      "conflicting_label_urls_removed": 0,
+      "duplicate_urls_removed": 4281,
+      "removed_by_per_domain_cap": 17456,
+      "majority_class_downsampled_by": 946
+    },
+    "per_domain_cap": 3,
+    "created_utc": "2026-11-29T03:39:37+00:00",
+    "seed": 42,
+    "final": {
+      "total": 16066,
+      "phishing": 8033,
+      "legitimate": 8033,
+      "by_source": {
+        "websites_tsv": 16066
+      },
+      "unique_registered_domains": 12272
+    },
+    "class_differences_after_cleaning": {
+      "https_share": {
+        "benign": 0.0,
+        "phishing": 0.334
+      },
+      "query_share": {
+        "benign": 0.114,
+        "phishing": 0.228
+      },
+      "avg_length": {
+        "benign": 55.8,
+        "phishing": 75.4
+      }
+    },
+    "raw_sha256": "f5c234df33468163bdb4c176ab0f16596d70248222ca186dc1f83f8c8b2123ae",
+    "provenance": "Mowar & Jain (2021), 'Phishing and Benign Websites Dataset', Zenodo record 5807622; paper doi:10.1109/CyberSA52016.2021.9478237. File supplied by the project owner.",
+    "notes": [
+      "Every URL in the raw file is prefixed with 'www.' (even en.wikipedia.org); the model view strips it.",
+      "Raw benign URLs are ~100% http while ~43% of phishing URLs are https: scheme is neutralised in the model view so it cannot act as a shortcut.",
+      "Benign and phishing URLs come from different periods/crawls (benign looks ~2009-2010); a temporal confound cannot be removed.",
+      "Registered domain approximated without the Public Suffix List."
+    ]
+  },
+  "dataset": {
+    "total": 16066,
+    "legitimate": 8033,
+    "phishing": 8033,
+    "removed_conflicting_or_duplicate_inputs": 0,
+    "train": 12854,
+    "test": 3212,
+    "train_phishing": 6427,
+    "test_phishing": 1606
+  },
+  "leakage_checks": {
+    "shared_registered_domains": 0,
+    "shared_model_inputs": 0
+  },
+  "split": "StratifiedGroupKFold(5) fold 0 as test; groups = registered domain",
+  "cross_validation_on_train": {
+    "roc_auc": {
+      "mean": 0.8951,
+      "std": 0.006
+    },
+    "precision": {
+      "mean": 0.8467,
+      "std": 0.0068
+    },
+    "recall": {
+      "mean": 0.7901,
+      "std": 0.0116
+    },
+    "f1": {
+      "mean": 0.8174,
+      "std": 0.0068
+    }
+  },
+  "single_feature_roc_auc_top5": {
+    "susp_word_count": 0.645,
+    "url_length": 0.578,
+    "num_hyphens_host": 0.573,
+    "num_special": 0.568,
+    "digit_ratio": 0.566
+  },
+  "recommended_threshold": 0.18,
+  "threshold_note": "highest out-of-fold threshold with phishing recall >= 0.95",
+  "test_metrics": {
+    "at_0.5": {
+      "threshold": 0.5,
+      "accuracy": 0.8104,
+      "precision": 0.8317,
+      "recall": 0.7783,
+      "f1": 0.8041,
+      "false_positive_rate": 0.1575,
+      "false_negative_rate": 0.2217,
+      "confusion_matrix": [
+        [
+          1353,
+          253
+        ],
+        [
+          356,
+          1250
+        ]
+      ]
+    },
+    "at_tuned_threshold": {
+      "threshold": 0.18,
+      "accuracy": 0.708,
+      "precision": 0.6381,
+      "recall": 0.9608,
+      "f1": 0.7669,
+      "false_positive_rate": 0.5448,
+      "false_negative_rate": 0.0392,
+      "confusion_matrix": [
+        [
+          731,
+          875
+        ],
+        [
+          63,
+          1543
+        ]
+      ]
+    },
+    "roc_auc": 0.8958,
+    "pr_auc": 0.9088,
+    "threshold_table": [
+      {
+        "threshold": 0.1,
+        "accuracy": 0.6289,
+        "precision": 0.5753,
+        "recall": 0.9851,
+        "f1": 0.7264,
+        "false_positive_rate": 0.7273,
+        "false_negative_rate": 0.0149,
+        "confusion_matrix": [
+          [
+            438,
+            1168
+          ],
+          [
+            24,
+            1582
+          ]
+        ]
+      },
+      {
+        "threshold": 0.2,
+        "accuracy": 0.7238,
+        "precision": 0.6546,
+        "recall": 0.9477,
+        "f1": 0.7744,
+        "false_positive_rate": 0.5,
+        "false_negative_rate": 0.0523,
+        "confusion_matrix": [
+          [
+            803,
+            803
+          ],
+          [
+            84,
+            1522
+          ]
+        ]
+      },
+      {
+        "threshold": 0.3,
+        "accuracy": 0.7836,
+        "precision": 0.732,
+        "recall": 0.8948,
+        "f1": 0.8053,
+        "false_positive_rate": 0.3275,
+        "false_negative_rate": 0.1052,
+        "confusion_matrix": [
+          [
+            1080,
+            526
+          ],
+          [
+            169,
+            1437
+          ]
+        ]
+      },
+      {
+        "threshold": 0.4,
+        "accuracy": 0.8042,
+        "precision": 0.7879,
+        "recall": 0.8325,
+        "f1": 0.8096,
+        "false_positive_rate": 0.2242,
+        "false_negative_rate": 0.1675,
+        "confusion_matrix": [
+          [
+            1246,
+            360
+          ],
+          [
+            269,
+            1337
+          ]
+        ]
+      },
+      {
+        "threshold": 0.5,
+        "accuracy": 0.8104,
+        "precision": 0.8317,
+        "recall": 0.7783,
+        "f1": 0.8041,
+        "false_positive_rate": 0.1575,
+        "false_negative_rate": 0.2217,
+        "confusion_matrix": [
+          [
+            1353,
+            253
+          ],
+          [
+            356,
+            1250
+          ]
+        ]
+      },
+      {
+        "threshold": 0.6,
+        "accuracy": 0.8039,
+        "precision": 0.8748,
+        "recall": 0.7092,
+        "f1": 0.7834,
+        "false_positive_rate": 0.1015,
+        "false_negative_rate": 0.2908,
+        "confusion_matrix": [
+          [
+            1443,
+            163
+          ],
+          [
+            467,
+            1139
+          ]
+        ]
+      },
+      {
+        "threshold": 0.7,
+        "accuracy": 0.7905,
+        "precision": 0.9184,
+        "recall": 0.6376,
+        "f1": 0.7527,
+        "false_positive_rate": 0.0567,
+        "false_negative_rate": 0.3624,
+        "confusion_matrix": [
+          [
+            1515,
+            91
+          ],
+          [
+            582,
+            1024
+          ]
+        ]
+      },
+      {
+        "threshold": 0.8,
+        "accuracy": 0.7559,
+        "precision": 0.9628,
+        "recall": 0.5324,
+        "f1": 0.6856,
+        "false_positive_rate": 0.0205,
+        "false_negative_rate": 0.4676,
+        "confusion_matrix": [
+          [
+            1573,
+            33
+          ],
+          [
+            751,
+            855
+          ]
+        ]
+      },
+      {
+        "threshold": 0.9,
+        "accuracy": 0.693,
+        "precision": 0.9859,
+        "recall": 0.3917,
+        "f1": 0.5606,
+        "false_positive_rate": 0.0056,
+        "false_negative_rate": 0.6083,
+        "confusion_matrix": [
+          [
+            1597,
+            9
+          ],
+          [
+            977,
+            629
+          ]
+        ]
+      }
+    ]
+  },
+  "feature_importance": {
+    "susp_word_count": 0.1507,
+    "longest_segment": 0.1141,
+    "host_entropy": 0.0941,
+    "path_length": 0.0891,
+    "url_length": 0.0836,
+    "path_token_entropy": 0.0821,
+    "digit_ratio": 0.0726,
+    "num_digits": 0.0723,
+    "host_length": 0.0533,
+    "num_hyphens_host": 0.043
+  },
+  "limitations": [
+    "Benign and phishing URLs in the Mowar & Jain file come from different periods/crawls (benign looks ~2009-2010, phishing is newer): the model may partly learn era-specific patterns. Scheme and leading 'www.' are neutralised, but this confound cannot be removed.",
+    "Classes were balanced by down-sampling and capped per registered domain, so a few very large sites (e.g. Wikipedia, blogspot) are under-represented relative to their real traffic share.",
+    "Test-set metrics do not guarantee real-world performance.",
+    "If Tranco is the benign source: benign samples are popular domains (Tranco); lesser-known legitimate sites are under-represented, so false alarms on them are likely higher than reported.",
+    "Phishing samples are verified, online-at-download-time PhishTank entries; newer or targeted campaigns may differ.",
+    "Classes are balanced for training; real traffic is overwhelmingly benign, so precision in practice will be lower than reported.",
+    "Registered domain is approximated without the Public Suffix List."
+  ]
+}
